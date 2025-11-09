@@ -73,19 +73,9 @@ const SnakeGame = () => {
     return newFood
   }, [])
 
-  // Check collision
+  // Check collision (only self collision, no wall collision for wraparound)
   const checkCollision = useCallback((head: Position, body: Position[]): boolean => {
-    // Wall collision
-    if (
-      head.x < 0 ||
-      head.x >= GRID_SIZE ||
-      head.y < 0 ||
-      head.y >= GRID_SIZE
-    ) {
-      return true
-    }
-    
-    // Self collision
+    // Self collision only
     return body.some(
       segment => segment.x === head.x && segment.y === head.y
     )
@@ -114,7 +104,19 @@ const SnakeGame = () => {
           break
       }
 
-      // Check collision
+      // Wrap around the grid edges
+      if (head.x < 0) {
+        head.x = GRID_SIZE - 1
+      } else if (head.x >= GRID_SIZE) {
+        head.x = 0
+      }
+      if (head.y < 0) {
+        head.y = GRID_SIZE - 1
+      } else if (head.y >= GRID_SIZE) {
+        head.y = 0
+      }
+
+      // Check collision (only self collision now)
       if (checkCollision(head, prevSnake)) {
         setGameOver(true)
         return prevSnake
